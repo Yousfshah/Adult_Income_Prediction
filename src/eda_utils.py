@@ -42,29 +42,155 @@ def plot_categorical_distributions(df, categorical_cols, max_cols=3):
     fig.update_layout(height=300 * rows, title="Categorical Variable Distributions")
     fig.show()
 
+def plot_categorical_frequency(df, categorical_cols, top_n=None):
+    """
+    Plot relative and cumulative frequency for multiple categorical features.
+    """
+    rows = len(categorical_cols)
+
+    if rows > 1:
+        vertical_spacing = min(0.05, 1 / (rows - 1) - 0.01)
+    else:
+        vertical_spacing = 0.1
+
+    fig = make_subplots(
+        rows=rows, cols=1, 
+        subplot_titles=[f"{col} Frequency" for col in categorical_cols],
+        shared_xaxes=False,
+        vertical_spacing=vertical_spacing,
+        specs=[[{"secondary_y": True}] for _ in categorical_cols]
+    )
+
+    for i, column in enumerate(categorical_cols):
+        freq = df[column].value_counts(normalize=False).reset_index()
+        freq.columns = [column, "Count"]
+
+        freq["Relative (%)"] = (freq["Count"] / freq["Count"].sum() * 100).round(2)
+        freq["Cumulative (%)"] = freq["Relative (%)"].cumsum()
+
+        if top_n:
+            freq = freq.head(top_n)
+
+        y_max = freq["Relative (%)"].max()
+
+        # ✅ Show legend only in first subplot
+        showlegend_flag = (i == 0)
+
+        # Bar chart (Relative %)
+        fig.add_trace(
+            go.Bar(
+                x=freq[column], 
+                y=freq["Relative (%)"], 
+                name="Relative Frequency", 
+                marker_color="steelblue",
+                text=freq["Relative (%)"],
+                textposition="outside",
+                showlegend=showlegend_flag  # only first subplot
+            ),
+            row=i+1, col=1, secondary_y=False
+        )
+
+        # Line chart (Cumulative %)
+        fig.add_trace(
+            go.Scatter(
+                x=freq[column], 
+                y=freq["Cumulative (%)"], 
+                name="Cumulative Frequency", 
+                mode="lines+markers",
+                line=dict(color="firebrick", width=2),
+                showlegend=showlegend_flag  # only first subplot
+            ),
+            row=i+1, col=1, secondary_y=True
+        )
+
+        fig.update_yaxes(
+            title_text="Relative Frequency (%)", 
+            range=[0, y_max * 1.2],
+            row=i+1, col=1, secondary_y=False
+        )
+        fig.update_yaxes(
+            title_text="Cumulative (%)", 
+            range=[0, 100], 
+            row=i+1, col=1, secondary_y=True
+        )
+        fig.update_xaxes(tickangle=-45, row=i+1, col=1)
+
+    fig.update_layout(
+        title="Relative & Cumulative Frequency of Categorical Variables",
+        height=400 * rows,
+        showlegend=True
+    )
+
+    fig.show()
+
+def plot_unique_categories(df, categorical_cols):
+    """
+    Plot the number of unique categories for each categorical column.
+    """
+    # Calculate unique counts
+    unique_counts = {col: df[col].nunique() for col in categorical_cols}
+    unique_df = pd.DataFrame(list(unique_counts.items()), columns=["Column", "Unique Categories"])
+
+    # Create bar chart
+    fig = px.bar(
+        unique_df, 
+        x="Column", 
+        y="Unique Categories", 
+        text="Unique Categories",
+        title="Unique Categories per Categorical Feature"
+    )
+
+    # Ensure labels are outside and fully visible
+    fig.update_traces(textposition="outside")
+
+    # Add extra headroom to y-axis
+    max_val = unique_df["Unique Categories"].max()
+    fig.update_layout(
+        xaxis_title="Categorical Features", 
+        yaxis_title="Number of Unique Categories",
+        xaxis_tickangle=-45,
+        yaxis=dict(range=[0, max_val * 1.2])  # add 20% extra space above bars
+    )
+
+    fig.show()
+
 
 # --------------------------
 # 3. Numerical Variables
 # --------------------------
-def plot_numerical_distributions(df, numeric_cols, max_cols=2):
+def plot_numerical_histograms(df, numeric_cols, max_cols=2):
     """
-    Plot histograms and boxplots for numeric variables using subplots.
+    Plot histograms for numeric variables using subplots.
     """
-    rows = len(numeric_cols)
+    rows = -(-len(numeric_cols) // max_cols)  # ceiling division
     fig = make_subplots(rows=rows, cols=max_cols,
-                        subplot_titles=[f"{col} Histogram" for col in numeric_cols] +
-                                       [f"{col} Boxplot" for col in numeric_cols])
+                        subplot_titles=[f"{col} Histogram" for col in numeric_cols])
 
     for i, col in enumerate(numeric_cols):
+        row, col_pos = divmod(i, max_cols)
         hist = go.Histogram(x=df[col], name=f"{col} Histogram")
-        box = go.Box(y=df[col], name=f"{col} Boxplot")
 
-        fig.add_trace(hist, row=i + 1, col=1)
-        fig.add_trace(box, row=i + 1, col=2)
+        fig.add_trace(hist, row=row + 1, col=col_pos + 1)
 
-    fig.update_layout(height=300 * rows, title="Numerical Variable Distributions")
+    fig.update_layout(height=300 * rows, title="Numerical Variable Histograms")
     fig.show()
 
+def plot_numerical_boxplots(df, numeric_cols, max_cols=2):
+    """
+    Plot boxplots for numeric variables using subplots.
+    """
+    rows = -(-len(numeric_cols) // max_cols)  # ceiling division
+    fig = make_subplots(rows=rows, cols=max_cols,
+                        subplot_titles=[f"{col} Boxplot" for col in numeric_cols])
+
+    for i, col in enumerate(numeric_cols):
+        row, col_pos = divmod(i, max_cols)
+        box = go.Box(y=df[col], name=f"{col} Boxplot")
+
+        fig.add_trace(box, row=row + 1, col=col_pos + 1)
+
+    fig.update_layout(height=300 * rows, title="Numerical Variable Boxplots")
+    fig.show()
 
 # --------------------------
 # 4. Correlation Heatmap
@@ -93,5 +219,4 @@ def plot_missing_data(df):
     msno.bar(df)
     plt.show()
 
-    msno.heatmap(df)
     plt.show()

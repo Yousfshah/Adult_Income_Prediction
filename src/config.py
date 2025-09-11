@@ -4,14 +4,14 @@ Keeps all constants, file paths, and settings in one place.
 """
 
 # File Paths
-DATA_RAW = "data/raw/adult.csv"
-DATA_PROCESSED = "data/processed/adult_clean.csv"
+DATA_RAW = "../data/raw/adult.csv"
+DATA_PROCESSED = "../data/processed/adult_clean.csv"
 
-MODEL_BASELINE = "models/baseline_model.pkl"
-MODEL_FINAL = "models/final_model.pkl"
+MODEL_BASELINE = "../models/baseline_model.pkl"
+MODEL_FINAL = "../models/final_model.pkl"
 
-FIGURES_DIR = "reports/figures/"
-REPORT_FILE = "reports/final_report.md"
+FIGURES_DIR = "../reports/figures/"
+REPORT_FILE = "../reports/final_report.md"
 
 # General Settings
 RANDOM_SEED = 42
