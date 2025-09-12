@@ -6,6 +6,7 @@ from plotly.subplots import make_subplots
 import missingno as msno
 import matplotlib.pyplot as plt
 import seaborn as sns
+import numpy as np
 
 
 # --------------------------
@@ -24,6 +25,8 @@ def plot_target_distribution(df, target):
 # --------------------------
 # 2. Categorical Variables
 # --------------------------
+
+# Categorical Distributions
 def plot_categorical_distributions(df, categorical_cols, max_cols=3):
     """
     Plot bar plots of categorical variables using subplots.
@@ -42,6 +45,7 @@ def plot_categorical_distributions(df, categorical_cols, max_cols=3):
     fig.update_layout(height=300 * rows, title="Categorical Variable Distributions")
     fig.show()
 
+# Categorical Frequency (Relative & Cumulative)
 def plot_categorical_frequency(df, categorical_cols, top_n=None):
     """
     Plot relative and cumulative frequency for multiple categorical features.
@@ -123,6 +127,7 @@ def plot_categorical_frequency(df, categorical_cols, top_n=None):
 
     fig.show()
 
+# Unique Categories
 def plot_unique_categories(df, categorical_cols):
     """
     Plot the number of unique categories for each categorical column.
@@ -158,7 +163,9 @@ def plot_unique_categories(df, categorical_cols):
 # --------------------------
 # 3. Numerical Variables
 # --------------------------
-def plot_numerical_histograms(df, numeric_cols, max_cols=2):
+
+# Histograms
+def plot_numerical_histograms(df, numeric_cols, bin_size=15, max_cols=2):
     """
     Plot histograms for numeric variables using subplots.
     """
@@ -168,13 +175,14 @@ def plot_numerical_histograms(df, numeric_cols, max_cols=2):
 
     for i, col in enumerate(numeric_cols):
         row, col_pos = divmod(i, max_cols)
-        hist = go.Histogram(x=df[col], name=f"{col} Histogram")
+        hist = go.Histogram(x=df[col], nbinsx=bin_size, name=f"{col} Histogram")
 
         fig.add_trace(hist, row=row + 1, col=col_pos + 1)
 
     fig.update_layout(height=300 * rows, title="Numerical Variable Histograms")
     fig.show()
 
+# Boxplots
 def plot_numerical_boxplots(df, numeric_cols, max_cols=2):
     """
     Plot boxplots for numeric variables using subplots.
